@@ -5,6 +5,7 @@ import {
   getAllNotes,
   UpdateAllNotes,
   getNoteById,
+  setNoteCompletion,
 } from "../controllers/notesController.js";
 import { protect } from "../middleware/authMiddleware.js";
 
@@ -16,6 +17,7 @@ router.get("/", getAllNotes);
 router.get("/:id", getNoteById);
 router.post("/", createAllNotes);
 router.put("/:id", UpdateAllNotes);
+router.patch("/:id/completion", setNoteCompletion);
 router.delete("/:id", DeleteAllNotes);
 
 export default router;

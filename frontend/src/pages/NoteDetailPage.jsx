@@ -5,6 +5,7 @@ import {useParams} from "react-router-dom"
 import {toast} from "react-hot-toast"
 import { ArrowLeftIcon, LoaderIcon, Trash2Icon } from "lucide-react";
 import api from "../lib/axios";
+import CompletionCheckbox from "../components/CompletionCheckbox";
 
 const NoteDetailPage = () => {
 
@@ -80,6 +81,8 @@ const NoteDetailPage = () => {
 
 
 
+  if (!note) return <div className="p-8"><Link to="/" className="link">Back to notes</Link><p>Note could not be loaded.</p></div>;
+
   return (
     <div className="min-h-screen bg-base-200">
       <div className="container mx-auto px-4 py-8">
@@ -127,6 +130,7 @@ const NoteDetailPage = () => {
                   {saving ? "Saving..." : "Save Changes"}
                 </button>
               </div>
+              <CompletionCheckbox note={note} onUpdate={(updated) => setNote((previous) => ({ ...previous, completedDates: updated.completedDates }))} />
             </div>
           </div>
         </div>

@@ -3,12 +3,15 @@ import notesRoutes from "./Routes/notesRoutes.js";
 import cors from "cors";
 import path from "path";
 import authRoutes from "./Routes/authRoutes.js";
+import roadmapRoutes from "./Routes/roadmapRoutes.js";
 
 import { connectDB } from "./config/db.js";
 import dotenv from "dotenv"
+import { validateAuthConfig } from "./config/auth.js";
 // import ratelimiter from "./middleware/rateLimiter.js";
 const app=express();
 dotenv.config();
+validateAuthConfig();
 
 const PORT=process.env.PORT || 5001
 const __dirname=path.resolve()
@@ -29,6 +32,7 @@ app.use("/api/auth", authRoutes);
 
 
 app.use("/api/notes",notesRoutes);
+app.use("/api/roadmaps", roadmapRoutes);
 
 if (process.env.NODE_ENV === "production") {
   // Serve frontend build

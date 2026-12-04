@@ -30,12 +30,15 @@ export const registerUser = async (req, res) => {
       return res.status(409).json({ message: "Email is already registered" });
     }
 
-    const user = await User.create({ name, email, password });
+    const user = new User({ name, email, password });
+    // Generate the token before saving so a signing failure cannot create an account.
+    const token = generateToken(user._id);
+    await user.save();
 
     return res.status(201).json({
       message: "Registration successful",
       user: { _id: user._id, name: user.name, email: user.email },
-      token: generateToken(user._id),
+      token,
     });
   } catch (error) {
     console.error("Error in registerUser:", error.message);

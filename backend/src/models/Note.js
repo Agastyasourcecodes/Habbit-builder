@@ -16,8 +16,8 @@ const noteSchema = new mongoose.Schema(
       required: true,
       index: true,
     },
-    title: { type: String, required: true },
-    content: { type: String, required: true },
+    completedDates: { type: [String], default: [] },
+    sourceRoadmap: { type: mongoose.Schema.Types.ObjectId, ref: "Roadmap", unique: true, sparse: true },
 
 
 },

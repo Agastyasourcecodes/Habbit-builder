@@ -1,4 +1,34 @@
 import Note from "../models/Note.js";
+import mongoose from "mongoose";
+
+export const setNoteCompletion = async (req, res) => {
+  const { completed, timeZone } = req.body;
+  if (!mongoose.isValidObjectId(req.params.id) || typeof completed !== "boolean" || typeof timeZone !== "string") {
+    return res.status(400).json({ message: "A valid habit, completion status and time zone are required" });
+  }
+  let date;
+  try {
+    const parts = new Intl.DateTimeFormat("en-US", {
+      timeZone, year: "numeric", month: "2-digit", day: "2-digit",
+    }).formatToParts(new Date());
+    const part = (type) => parts.find((item) => item.type === type).value;
+    date = `${part("year")}-${part("month")}-${part("day")}`;
+  } catch {
+    return res.status(400).json({ message: "Invalid time zone" });
+  }
+  try {
+    const note = await Note.findOneAndUpdate(
+      { _id: req.params.id, user: req.user._id },
+      completed ? { $addToSet: { completedDates: date } } : { $pull: { completedDates: date } },
+      { new: true, runValidators: true }
+    );
+    if (!note) return res.status(404).json({ message: "Note not found" });
+    return res.json(note);
+  } catch (error) {
+    console.error("Error updating completion:", error.message);
+    return res.status(500).json({ message: "Unable to update completion" });
+  }
+};
 
 export const getAllNotes = async (req, res) => {
   try {

@@ -2,6 +2,7 @@ import { Link } from "react-router-dom";
 import { PenSquareIcon, Trash2Icon } from "lucide-react";
 import api from "../lib/axios";
 import toast from "react-hot-toast";
+import CompletionCheckbox from "./CompletionCheckbox";
 
 
 
@@ -36,27 +37,26 @@ const NoteCard = ({note,setNotes}) => {
     }
   }
   return (
-    <Link
-    
-    to={`/note/${note._id}`}
+    <article
     className="card bg-base-100 hover:shadow-lg transition-all duration-200 border-t-4 border-solid border-[#008cff]" >
       <div className="card-body">
-        <h3 className="card-title text-base-content">{note.title}</h3>
+        <Link to={`/note/${note._id}`} className="card-title text-base-content hover:text-primary">{note.title}</Link>
         <p className="text-base-content/70 line-clamp-3">{note.content}</p>
           <p className="text-xs text-gray-500 mt-2">Created: {createdDate}</p>
         
         <div className="card-actions justify-between items-center mt-4">
-         <PenSquareIcon className="size-4"/>
-         <button className="btn btn-ghost btn-xs text-error" onClick={(e)=>handleDelete(e,note._id)}>
+         <Link to={`/note/${note._id}`} aria-label={`Edit ${note.title}`}><PenSquareIcon className="size-4"/></Link>
+         <button aria-label={`Delete ${note.title}`} className="btn btn-ghost btn-xs text-error" onClick={(e)=>handleDelete(e,note._id)}>
           <Trash2Icon className="size-4"/>
           
 
          </button>
 
         </div>
+        <CompletionCheckbox note={note} onUpdate={(updated) => setNotes((prev) => prev.map((item) => item._id === updated._id ? updated : item))} />
 
       </div>
- </Link>
+ </article>
   )
 }
 

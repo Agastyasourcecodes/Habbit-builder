@@ -15,12 +15,15 @@ const Navbar = () => {
   return (
     <header className="bg-base-300 border-b border-base-content">
       <div className="mx-auto max-w-6xl px-4 py-4">
-        <div className="flex items-center justify-between">
+        <div className="flex flex-wrap gap-4 items-center justify-between">
           <h1 className="text-3xl font-bold text-primary font-mono tracking-tight">
             AI-Habbit builder
           </h1>
 
-          <div className="flex items-center gap-3">
+          <div className="flex flex-wrap items-center gap-3">
+            <Link to="/" className="btn btn-ghost btn-sm">Habits</Link>
+            <Link to="/dashboard" className="btn btn-ghost btn-sm">Dashboard</Link>
+            <Link to="/start-habit" className="btn btn-secondary btn-sm">Start new habit · AI</Link>
             {user?.name && (
               <span className="text-sm hidden sm:inline text-base-content/70">
                 Hi, {user.name}

@@ -6,6 +6,9 @@ import LoginPage from "./pages/LoginPage";
 import RegisterPage from "./pages/RegisterPage";
 import ProtectedRoute from "./components/ProtectedRoutes";
 import PublicRoute from "./components/PublicRoute";
+import DashboardPage from "./pages/DashboardPage";
+import StartHabitPage from "./pages/StartHabitPage";
+import RoadmapPage from "./pages/RoadmapPage";
 
 const App = () => {
   return (
@@ -22,6 +25,9 @@ const App = () => {
         {/* Private: the app opens only after login/signup */}
         <Route element={<ProtectedRoute />}>
           <Route path="/" element={<Homepage />} />
+          <Route path="/dashboard" element={<DashboardPage />} />
+          <Route path="/start-habit" element={<StartHabitPage />} />
+          <Route path="/roadmap/:id" element={<RoadmapPage />} />
           <Route path="/create" element={<CreatePage />} />
           <Route path="/note/:id" element={<NoteDetailPage />} />
         </Route>
