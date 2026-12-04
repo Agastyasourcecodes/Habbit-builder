@@ -3,6 +3,7 @@ import { Link, useParams, useNavigate } from "react-router-dom";
 import { Check, Flag, Trophy, Sparkles, ArrowLeft } from "lucide-react";
 import Navbar from "../components/Navbar";
 import api from "../lib/axios";
+import DeleteRoadmapButton from "../components/DeleteRoadmapButton";
 
 export default function RoadmapPage() {
   const { id } = useParams();
@@ -48,7 +49,7 @@ export default function RoadmapPage() {
   const nextStep = roadmap?.steps.findIndex((step) => !step.completedDate);
   return <div className="min-h-screen bg-base-200"><Navbar />
     <main className="max-w-5xl mx-auto px-4 py-8">
-      <Link className="btn btn-ghost btn-sm mb-6" to="/start-habit"><ArrowLeft size={16} /> All roadmaps</Link>
+      <div className="flex flex-wrap justify-between items-center gap-3 mb-6"><Link className="btn btn-ghost btn-sm" to="/start-habit"><ArrowLeft size={16} /> All roadmaps</Link>{roadmap && <DeleteRoadmapButton roadmap={roadmap} disabled={busy} onBusyChange={setBusy} onDeleted={() => navigate("/start-habit", { replace: true })} />}</div>
       {error && <div role="alert" className="alert alert-error mb-6"><span>{error}</span><button disabled={busy} className="btn btn-sm" onClick={() => { setLoading(true); setRetry((value) => value + 1); }}>Refresh</button></div>}
       {loading ? <p role="status">Loading your path…</p> : roadmap && <>
         <header className="rounded-3xl bg-base-100 border border-base-content/10 p-6 sm:p-8 mb-10"><span className="badge badge-primary badge-outline">Your personal roadmap</span><h1 className="text-3xl sm:text-4xl font-bold mt-4">{roadmap.title}</h1><p className="text-base-content/60 mt-3 max-w-2xl">{roadmap.summary}</p><div className="flex flex-wrap gap-3 text-sm mt-5"><span className="badge badge-lg">{roadmap.level}</span><span className="badge badge-lg">{roadmap.minutesPerDay} min / day</span><span className="badge badge-lg">{roadmap.steps.length} planned days</span></div><div className="flex justify-between mt-6 mb-2 text-sm"><span>{done} of {roadmap.steps.length} days completed</span><span className="text-primary">{Math.round(done / roadmap.steps.length * 100)}%</span></div><progress aria-label="Roadmap progress" className="progress progress-success w-full" value={done} max={roadmap.steps.length} /><p className="text-xs text-base-content/50 mt-3">Follow at your own pace. Finish every checkbox in a day to record it on your activity calendar. Unchecking a task removes that day’s completion.</p></header>

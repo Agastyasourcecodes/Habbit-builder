@@ -17,7 +17,7 @@ const Navbar = () => {
       <div className="mx-auto max-w-6xl px-4 py-4">
         <div className="flex flex-wrap gap-4 items-center justify-between">
           <h1 className="text-3xl font-bold text-primary font-mono tracking-tight">
-            AI-Habbit builder
+            AI Habit Builder
           </h1>
 
           <div className="flex flex-wrap items-center gap-3">
@@ -32,7 +32,7 @@ const Navbar = () => {
 
             <Link to="/create" className="btn btn-primary flex items-center gap-2">
               <PlusIcon size={20} />
-              <span>New Habbit</span>
+              <span>New habit</span>
             </Link>
 
             <button

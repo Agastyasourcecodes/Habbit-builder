@@ -3,6 +3,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { Sparkles, ArrowRight, Map } from "lucide-react";
 import Navbar from "../components/Navbar";
 import api from "../lib/axios";
+import DeleteRoadmapButton from "../components/DeleteRoadmapButton";
 
 const examples = [
   ["Build a gym routine", "Build a sustainable gym routine for strength and consistency. I have access to basic gym equipment."],
@@ -12,7 +13,7 @@ const examples = [
 
 export default function StartHabitPage() {
   const navigate = useNavigate();
-  const [goal, setGoal] = useState("");
+  const [goal, setGoal] = useState(() => sessionStorage.getItem("habitGoal") || "");
   const [days, setDays] = useState(14);
   const [minutes, setMinutes] = useState(30);
   const [level, setLevel] = useState("Beginner");
@@ -33,6 +34,7 @@ export default function StartHabitPage() {
     setBusy(true); setError("");
     try {
       const { data } = await api.post("/roadmaps", { goal, days: Number(days), level, minutesPerDay: Number(minutes) }, { timeout: 110000 });
+      sessionStorage.removeItem("habitGoal");
       navigate(`/roadmap/${data._id}`);
     } catch (err) {
       setError(err.response?.data?.message || "Could not generate your roadmap. Please try again.");
@@ -62,7 +64,7 @@ export default function StartHabitPage() {
       <section><h2 className="text-2xl font-bold mb-5">Your roadmaps</h2>
         {loading ? <p role="status">Loading roadmaps…</p> : loadError ? <div role="alert">Could not load roadmaps. <button className="btn btn-sm" onClick={() => { setLoading(true); setRetry((value) => value + 1); }}>Retry</button></div> : !roadmaps.length ? <p className="text-base-content/60">Your first adventure starts above.</p> : <div className="grid md:grid-cols-2 gap-4">{roadmaps.map((roadmap) => {
           const done = roadmap.steps.filter((step) => step.completedDate).length;
-          return <Link key={roadmap._id} to={`/roadmap/${roadmap._id}`} className="bg-base-100 rounded-2xl p-6 border border-base-content/10 hover:border-primary/50 transition-colors"><div className="flex justify-between gap-4"><h3 className="font-bold text-lg">{roadmap.title}</h3><ArrowRight className="text-primary shrink-0" /></div><p className="text-sm text-base-content/60 mt-2 line-clamp-2">{roadmap.summary}</p><progress className="progress progress-success w-full mt-5" value={done} max={roadmap.steps.length} /><p className="text-sm mt-2">{done} / {roadmap.steps.length} days completed {done === roadmap.steps.length && "· Finished!"}</p></Link>;
+          return <article key={roadmap._id} className="bg-base-100 rounded-2xl p-6 border border-base-content/10 hover:border-primary/50 transition-colors"><Link to={`/roadmap/${roadmap._id}`} className="block"><div className="flex justify-between gap-4"><h3 className="font-bold text-lg">{roadmap.title}</h3><ArrowRight className="text-primary shrink-0" /></div><p className="text-sm text-base-content/60 mt-2 line-clamp-2">{roadmap.summary}</p><progress className="progress progress-success w-full mt-5" value={done} max={roadmap.steps.length} /><p className="text-sm mt-2">{done} / {roadmap.steps.length} days completed {done === roadmap.steps.length && "· Finished!"}</p></Link><div className="mt-4 border-t border-base-content/10 pt-3"><DeleteRoadmapButton roadmap={roadmap} onDeleted={(id) => setRoadmaps((previous) => previous.filter((item) => item._id !== id))} /></div></article>;
         })}</div>}
       </section>
     </main>

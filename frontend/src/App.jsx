@@ -9,6 +9,9 @@ import PublicRoute from "./components/PublicRoute";
 import DashboardPage from "./pages/DashboardPage";
 import StartHabitPage from "./pages/StartHabitPage";
 import RoadmapPage from "./pages/RoadmapPage";
+import LandingPage from "./pages/LandingPage";
+
+const HomeEntry = () => localStorage.getItem("token") ? <Homepage /> : <LandingPage />;
 
 const App = () => {
   return (
@@ -16,6 +19,7 @@ const App = () => {
       <div className="absolute inset-0 -z-10 h-full w-full items-center px-5 py-24 [background:radial-gradient(125%_125%_at_50%_10%,#000_60%,#00FF9D40_100%)]" />
 
       <Routes>
+        <Route path="/" element={<HomeEntry />} />
         {/* Public: login and register (logged-in users get sent to the app) */}
         <Route element={<PublicRoute />}>
           <Route path="/login" element={<LoginPage />} />
@@ -24,7 +28,6 @@ const App = () => {
 
         {/* Private: the app opens only after login/signup */}
         <Route element={<ProtectedRoute />}>
-          <Route path="/" element={<Homepage />} />
           <Route path="/dashboard" element={<DashboardPage />} />
           <Route path="/start-habit" element={<StartHabitPage />} />
           <Route path="/roadmap/:id" element={<RoadmapPage />} />

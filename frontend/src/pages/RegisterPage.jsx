@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import axios from "axios";
 import { BASE_URL } from "../lib/axios";
+import AuthLayout from "../components/AuthLayout";
 
 const RegisterPage = () => {
   const navigate = useNavigate();
@@ -32,7 +33,7 @@ const RegisterPage = () => {
       });
       localStorage.setItem("token", data.token);
       localStorage.setItem("user", JSON.stringify(data.user));
-      navigate("/");
+      navigate(sessionStorage.getItem("habitGoal") ? "/start-habit" : "/");
     } catch (err) {
       setError(err.response?.data?.message || "Something went wrong. Try again.");
     } finally {
@@ -41,11 +42,11 @@ const RegisterPage = () => {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-base-200 px-4">
+    <AuthLayout>
       <div className="card w-full max-w-md bg-base-100 shadow-xl">
         <div className="card-body">
           <h2 className="card-title text-3xl justify-center text-primary">
-            Create Account
+            Your next chapter starts here.
           </h2>
           <p className="text-center text-base-content/60 mb-2">
             Start building better habits today
@@ -59,11 +60,14 @@ const RegisterPage = () => {
 
           <form onSubmit={handleSubmit} className="space-y-4">
             <div className="form-control">
-              <label className="label">
+              <label className="label" htmlFor="register-name">
                 <span className="label-text">Name</span>
               </label>
               <input
                 type="text"
+                id="register-name"
+                autoComplete="name"
+                minLength={2}
                 placeholder="Your name"
                 className="input input-bordered w-full"
                 value={name}
@@ -73,11 +77,13 @@ const RegisterPage = () => {
             </div>
 
             <div className="form-control">
-              <label className="label">
+              <label className="label" htmlFor="register-email">
                 <span className="label-text">Email</span>
               </label>
               <input
                 type="email"
+                id="register-email"
+                autoComplete="email"
                 placeholder="you@example.com"
                 className="input input-bordered w-full"
                 value={email}
@@ -87,11 +93,14 @@ const RegisterPage = () => {
             </div>
 
             <div className="form-control">
-              <label className="label">
+              <label className="label" htmlFor="register-password">
                 <span className="label-text">Password</span>
               </label>
               <input
                 type="password"
+                id="register-password"
+                autoComplete="new-password"
+                minLength={6}
                 placeholder="At least 6 characters"
                 className="input input-bordered w-full"
                 value={password}
@@ -101,11 +110,14 @@ const RegisterPage = () => {
             </div>
 
             <div className="form-control">
-              <label className="label">
+              <label className="label" htmlFor="register-confirm">
                 <span className="label-text">Confirm Password</span>
               </label>
               <input
                 type="password"
+                id="register-confirm"
+                autoComplete="new-password"
+                minLength={6}
                 placeholder="Re-enter password"
                 className="input input-bordered w-full"
                 value={confirmPassword}
@@ -118,7 +130,7 @@ const RegisterPage = () => {
               {loading ? (
                 <span className="loading loading-spinner loading-sm"></span>
               ) : (
-                "Register"
+                "Create free account"
               )}
             </button>
           </form>
@@ -131,7 +143,7 @@ const RegisterPage = () => {
           </p>
         </div>
       </div>
-    </div>
+    </AuthLayout>
   );
 };
 

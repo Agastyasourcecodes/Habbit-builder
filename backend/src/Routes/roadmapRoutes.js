@@ -49,6 +49,11 @@ router.get("/:id", handle(async (req, res) => {
   if (!roadmap) return res.status(404).json({ message: "Roadmap not found" });
   res.json(roadmap);
 }));
+router.delete("/:id", handle(async (req, res) => {
+  const roadmap = await Roadmap.findOneAndDelete({ _id: req.params.id, user: req.user._id });
+  if (!roadmap) return res.status(404).json({ message: "Roadmap not found" });
+  res.json({ message: "Roadmap deleted" });
+}));
 router.patch("/:id/tasks/:taskId", handle(async (req, res) => {
   const { done, timeZone } = req.body;
   if (typeof done !== "boolean" || typeof timeZone !== "string") return res.status(400).json({ message: "Completion and time zone are required" });
