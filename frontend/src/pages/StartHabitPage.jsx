@@ -4,6 +4,8 @@ import { Sparkles, ArrowRight, Map } from "lucide-react";
 import Navbar from "../components/Navbar";
 import api from "../lib/axios";
 import DeleteRoadmapButton from "../components/DeleteRoadmapButton";
+import useAiUsage from "../lib/useAiUsage";
+import AiUsageBanner from "../components/AiUsageBanner";
 
 const examples = [
   ["Build a gym routine", "Build a sustainable gym routine for strength and consistency. I have access to basic gym equipment."],
@@ -13,6 +15,7 @@ const examples = [
 
 export default function StartHabitPage() {
   const navigate = useNavigate();
+  const { usage, error: usageError, refresh, exhausted } = useAiUsage();
   const [goal, setGoal] = useState(() => sessionStorage.getItem("habitGoal") || "");
   const [days, setDays] = useState(14);
   const [minutes, setMinutes] = useState(30);
@@ -38,12 +41,13 @@ export default function StartHabitPage() {
       navigate(`/roadmap/${data._id}`);
     } catch (err) {
       setError(err.response?.data?.message || "Could not generate your roadmap. Please try again.");
-    } finally { setBusy(false); }
+    } finally { setBusy(false); refresh(); }
   };
   return <div className="min-h-screen bg-base-200">
     <Navbar />
     <main className="max-w-6xl mx-auto px-4 py-10 space-y-10">
       <header className="max-w-2xl"><span className="badge badge-primary badge-outline gap-2 p-3"><Sparkles size={14} /> Powered by Gemini</span><h1 className="text-4xl sm:text-5xl font-bold mt-5 leading-tight">A big goal.<br /><span className="text-primary">Small steps, every day.</span></h1><p className="text-base-content/60 mt-4 text-lg">Tell us what you want to build. Get a personal roadmap with a clear checklist for every day.</p></header>
+      <AiUsageBanner usage={usage} error={usageError} refresh={refresh} />
       <div className="grid lg:grid-cols-3 gap-6">
         <form onSubmit={generate} className="lg:col-span-2 bg-base-100 border border-base-content/10 rounded-3xl p-6 sm:p-8 space-y-6">
           <fieldset disabled={busy} className="space-y-6">
@@ -55,7 +59,7 @@ export default function StartHabitPage() {
               <label className="form-control gap-2"><span>Experience</span><select className="select select-bordered w-full" value={level} onChange={(event) => setLevel(event.target.value)}>{["Beginner", "Intermediate", "Advanced"].map((value) => <option key={value}>{value}</option>)}</select></label>
             </div>
             {error && <div role="alert" className="alert alert-error">{error}</div>}
-            <button className="btn btn-primary w-full sm:w-auto" type="submit">{busy ? <><span className="loading loading-spinner loading-sm" /> Designing your roadmap…</> : <><Sparkles size={18} /> Create my roadmap</>}</button>
+            <button className="btn btn-primary w-full sm:w-auto" type="submit" disabled={exhausted}>{busy ? <><span className="loading loading-spinner loading-sm" /> Designing your roadmap…</> : <><Sparkles size={18} /> Create my roadmap</>}</button>
           </fieldset>
           <p className="text-xs text-base-content/50" role={busy ? "status" : undefined}>{busy ? "Your plan may take up to 90 seconds. Keep this page open." : "Your goal and preferences are sent to Gemini to create this plan. Start with up to 30 days and extend later."}</p>
         </form>

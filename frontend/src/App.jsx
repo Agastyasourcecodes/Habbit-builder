@@ -10,6 +10,8 @@ import DashboardPage from "./pages/DashboardPage";
 import StartHabitPage from "./pages/StartHabitPage";
 import RoadmapPage from "./pages/RoadmapPage";
 import LandingPage from "./pages/LandingPage";
+import PricingPage from "./pages/PricingPage";
+import AdminPage from "./pages/AdminPage";
 
 const HomeEntry = () => localStorage.getItem("token") ? <Homepage /> : <LandingPage />;
 
@@ -29,6 +31,8 @@ const App = () => {
         {/* Private: the app opens only after login/signup */}
         <Route element={<ProtectedRoute />}>
           <Route path="/dashboard" element={<DashboardPage />} />
+          <Route path="/pricing" element={<PricingPage />} />
+          <Route path="/admin" element={<AdminPage />} />
           <Route path="/start-habit" element={<StartHabitPage />} />
           <Route path="/roadmap/:id" element={<RoadmapPage />} />
           <Route path="/create" element={<CreatePage />} />

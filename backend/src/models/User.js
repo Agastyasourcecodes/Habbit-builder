@@ -23,6 +23,13 @@ const userSchema = new mongoose.Schema(
       minlength: [6, "Password must be at least 6 characters"],
       select: false, // never returned by default
     },
+    aiFreeUsed: { type: Number, default: 0, min: 0 },
+    aiFreeVersion: { type: Number, default: 0 },
+    aiCredits: { type: Number, default: 0, min: 0 },
+    aiUnlimited: { type: Boolean, default: false },
+    role: { type: String, enum: ["user", "admin"], default: "user" },
+    adminRequest: { type: String, enum: ["none", "pending", "approved", "rejected"], default: "none" },
+    adminRequestedAt: Date,
   },
   { timestamps: true }
 );

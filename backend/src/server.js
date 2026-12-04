@@ -4,6 +4,8 @@ import cors from "cors";
 import path from "path";
 import authRoutes from "./Routes/authRoutes.js";
 import roadmapRoutes from "./Routes/roadmapRoutes.js";
+import billingRoutes, { paymentWebhook } from "./Routes/billingRoutes.js";
+import adminRoutes from "./Routes/adminRoutes.js";
 
 import { connectDB } from "./config/db.js";
 import dotenv from "dotenv"
@@ -25,6 +27,7 @@ app.use(cors(  {
  
 }
 
+app.post("/api/billing/webhook", express.raw({ type: "application/json", limit: "256kb" }), paymentWebhook);
 app.use(express.json());
 // app.use(ratelimiter);
 
@@ -33,6 +36,8 @@ app.use("/api/auth", authRoutes);
 
 app.use("/api/notes",notesRoutes);
 app.use("/api/roadmaps", roadmapRoutes);
+app.use("/api/billing", billingRoutes);
+app.use("/api/admin", adminRoutes);
 
 if (process.env.NODE_ENV === "production") {
   // Serve frontend build

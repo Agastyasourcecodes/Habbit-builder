@@ -4,6 +4,7 @@ import Roadmap from "../models/Roadmap.js";
 import Note from "../models/Note.js";
 import { protect } from "../middleware/authMiddleware.js";
 import { generatePlan, PlanError } from "../services/gemini.js";
+import { withAiQuota } from "../services/aiQuota.js";
 
 const router = express.Router();
 router.use(protect);
@@ -37,8 +38,11 @@ router.post("/", aiLimit, handle(async (req, res) => {
   if (typeof goal !== "string" || goal.trim().length < 5 || goal.length > 2000 || !validDays(days) || !["Beginner", "Intermediate", "Advanced"].includes(level) || !Number.isInteger(minutesPerDay) || minutesPerDay < 5 || minutesPerDay > 240) {
     return res.status(400).json({ message: "Enter a goal (5–2000 characters), 1–30 days, an experience level, and 5–240 minutes per day." });
   }
-  const plan = await generatePlan({ goal: goal.trim(), days, level, minutesPerDay });
-  res.status(201).json(await Roadmap.create({ ...plan, goal: goal.trim(), level, minutesPerDay, user: req.user._id }));
+  const roadmap = await withAiQuota(req.user._id, async () => {
+    const plan = await generatePlan({ goal: goal.trim(), days, level, minutesPerDay });
+    return Roadmap.create({ ...plan, goal: goal.trim(), level, minutesPerDay, user: req.user._id });
+  });
+  res.status(201).json(roadmap);
 }));
 router.param("id", (req, res, next, id) => {
   if (!mongoose.isValidObjectId(id)) return res.status(400).json({ message: "Invalid roadmap ID" });
@@ -82,9 +86,11 @@ router.post("/:id/extend", aiLimit, handle(async (req, res) => {
   if (!roadmap) return res.status(404).json({ message: "Roadmap not found" });
   if (!allDone(roadmap)) return res.status(400).json({ message: "Finish this roadmap before extending it" });
   if (roadmap.steps.length + days > 180) return res.status(400).json({ message: "Roadmaps can contain up to 180 days. Start a new roadmap to continue." });
-  const plan = await generatePlan({ goal: roadmap.goal, days, level: roadmap.level, minutesPerDay: roadmap.minutesPerDay, previous: roadmap.steps.map((step) => step.title) });
-  roadmap.steps.push(...plan.steps);
-  await roadmap.save();
+  await withAiQuota(req.user._id, async () => {
+    const plan = await generatePlan({ goal: roadmap.goal, days, level: roadmap.level, minutesPerDay: roadmap.minutesPerDay, previous: roadmap.steps.map((step) => step.title) });
+    roadmap.steps.push(...plan.steps);
+    await roadmap.save();
+  });
   res.json(roadmap);
 }));
 router.post("/:id/habit", handle(async (req, res) => {
