@@ -1,8 +1,7 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import axios from "axios";
-
-const API_URL = "http://localhost:5001/api/auth"; // change 5001 to your backend port
+import { BASE_URL } from "../lib/axios";
 
 const RegisterPage = () => {
   const navigate = useNavigate();
@@ -26,7 +25,7 @@ const RegisterPage = () => {
 
     setLoading(true);
     try {
-      const { data } = await axios.post(`${API_URL}/register`, {
+      const { data } = await axios.post(`${BASE_URL}/auth/register`, {
         name,
         email,
         password,
